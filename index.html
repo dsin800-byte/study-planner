@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Planner - 대학생 과제 및 시험 일정 관리</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons for Premium UI Visuals -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 제목 영역 (Header & Progress Area) -->
+    <header class="app-header">
+      <div class="header-logo-group">
+        <div class="logo-icon-bg">
+          <i data-lucide="graduation-cap" class="logo-icon"></i>
+        </div>
+        <div class="header-title-group">
+          <h1>Study Planner</h1>
+          <p class="subtitle">대학생 과제·시험 자동 계획 및 할 일 관리</p>
+        </div>
+      </div>
+      
+      <!-- 7. 진행률 영역 (Global Progress Area in Header) -->
+      <div class="header-progress-card">
+        <div class="progress-info">
+          <span class="progress-label">전체 할 일 달성도</span>
+          <span class="progress-percent" id="global-progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="global-progress-bar" style="width: 0%;"></div>
+        </div>
+        <p class="progress-status-text" id="global-progress-status">할 일을 추가하여 학기를 채워나가세요!</p>
+      </div>
+    </header>
+
+    <div class="dashboard-layout">
+      <!-- MAIN WORKSPACE: Left Column (Today's Tasks & Entire Schedule) -->
+      <main class="main-content">
+        
+        <!-- 5. 오늘 할 일 영역 -->
+        <section class="section-card today-todo-section">
+          <div class="section-header">
+            <div class="header-title">
+              <i data-lucide="calendar-check" class="sec-icon icon-today"></i>
+              <h2>오늘 할 일</h2>
+              <span class="today-date-badge" id="current-date-badge">2026. 06. 21</span>
+            </div>
+            <span class="todo-count-badge" id="today-todo-count">0개 남음</span>
+          </div>
+          
+          <div class="todo-list-wrapper">
+            <!-- Empty state -->
+            <div class="empty-state" id="today-empty-state">
+              <i data-lucide="sparkles" class="empty-icon text-purple"></i>
+              <p class="empty-title">오늘 예정된 할 일이 없습니다!</p>
+              <p class="empty-desc">새로운 과목, 과제 또는 시험을 추가하거나 여유를 즐겨보세요.</p>
+            </div>
+            <!-- Dynamic checklist -->
+            <ul class="todo-list" id="today-todo-list">
+              <!-- JS will inject list items here -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- 6. 전체 일정 목록 영역 -->
+        <section class="section-card full-schedule-section">
+          <div class="section-header">
+            <div class="header-title">
+              <i data-lucide="milestone" class="sec-icon icon-schedule"></i>
+              <h2>전체 일정 타임라인</h2>
+            </div>
+            <div class="schedule-filters">
+              <button class="filter-btn active" data-filter="all">전체</button>
+              <button class="filter-btn" data-filter="assignment">과제</button>
+              <button class="filter-btn" data-filter="exam">시험</button>
+            </div>
+          </div>
+          
+          <div class="schedule-timeline-wrapper">
+            <!-- Empty state -->
+            <div class="empty-state" id="schedule-empty-state">
+              <i data-lucide="layers" class="empty-icon text-slate"></i>
+              <p class="empty-title">등록된 일정이 없습니다.</p>
+              <p class="empty-desc">우선 아래 양식을 통해 과목을 등록한 후, 과제와 시험을 추가해 보세요.</p>
+            </div>
+            
+            <!-- Dynamic Timeline -->
+            <div class="timeline" id="schedule-timeline">
+              <!-- JS will inject timeline groups here -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- SIDEBAR: Right Column (Adding Data & Course Management) -->
+      <aside class="sidebar-content">
+        
+        <!-- 2. 과목 추가 영역 -->
+        <section class="form-card card-course">
+          <div class="form-header">
+            <i data-lucide="book-open" class="form-sec-icon text-blue"></i>
+            <h3>과목 등록</h3>
+          </div>
+          <form id="course-form" autocomplete="off">
+            <div class="form-group">
+              <label for="course-name">과목명 <span class="required">*</span></label>
+              <input type="text" id="course-name" placeholder="예: 컴퓨터네트워크" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="professor-name">교수명 <span class="required">*</span></label>
+                <input type="text" id="professor-name" placeholder="예: 김교수" required>
+              </div>
+              <div class="form-group">
+                <label for="course-time">수업 시간</label>
+                <input type="time" id="course-time">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>수업 요일 <span class="required">*</span></label>
+              <div class="weekday-selector">
+                <button type="button" class="day-btn" data-day="월">월</button>
+                <button type="button" class="day-btn" data-day="화">화</button>
+                <button type="button" class="day-btn" data-day="수">수</button>
+                <button type="button" class="day-btn" data-day="목">목</button>
+                <button type="button" class="day-btn" data-day="금">금</button>
+                <button type="button" class="day-btn" data-day="토">토</button>
+                <button type="button" class="day-btn" data-day="일">일</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>과목 색상 테마</label>
+              <div class="color-palette-selector">
+                <span class="color-dot active" style="background-color: var(--theme-blue);" data-color="blue"></span>
+                <span class="color-dot" style="background-color: var(--theme-green);" data-color="green"></span>
+                <span class="color-dot" style="background-color: var(--theme-purple);" data-color="purple"></span>
+                <span class="color-dot" style="background-color: var(--theme-pink);" data-color="pink"></span>
+                <span class="color-dot" style="background-color: var(--theme-orange);" data-color="orange"></span>
+                <span class="color-dot" style="background-color: var(--theme-teal);" data-color="teal"></span>
+                <span class="color-dot" style="background-color: var(--theme-slate);" data-color="slate"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn btn-blue">
+              <i data-lucide="plus-circle"></i> 과목 등록하기
+            </button>
+          </form>
+        </section>
+
+        <!-- 3. 과제 추가 영역 -->
+        <section class="form-card card-assignment">
+          <div class="form-header">
+            <i data-lucide="file-text" class="form-sec-icon text-pink"></i>
+            <h3>과제 등록</h3>
+          </div>
+          <form id="assignment-form" autocomplete="off">
+            <div class="form-group">
+              <label for="assign-course-select">과목 선택 <span class="required">*</span></label>
+              <select id="assign-course-select" required>
+                <option value="" disabled selected>과목을 먼저 등록해주세요</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="assignment-title">과제 제목 <span class="required">*</span></label>
+              <input type="text" id="assignment-title" placeholder="예: 소켓 프로그래밍 구현 과제" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="assignment-due-date">마감일 <span class="required">*</span></label>
+                <input type="date" id="assignment-due-date" required>
+              </div>
+              <div class="form-group">
+                <label for="assignment-type">과제 유형 <span class="required">*</span></label>
+                <select id="assignment-type" required>
+                  <option value="report" selected>보고서 (에세이/서평)</option>
+                  <option value="presentation">발표 (PPT제작/발표)</option>
+                  <option value="problem">문제 풀이 (수학/이론)</option>
+                  <option value="coding">코딩 과제 (프로그래밍)</option>
+                  <option value="other">기타 과제</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn btn-pink">
+              <i data-lucide="plus-circle"></i> 과제 등록 & 자동 분해
+            </button>
+          </form>
+        </section>
+
+        <!-- 4. 시험 추가 영역 -->
+        <section class="form-card card-exam">
+          <div class="form-header">
+            <i data-lucide="award" class="form-sec-icon text-purple"></i>
+            <h3>시험 등록</h3>
+          </div>
+          <form id="exam-form" autocomplete="off">
+            <div class="form-group">
+              <label for="exam-course-select">과목 선택 <span class="required">*</span></label>
+              <select id="exam-course-select" required>
+                <option value="" disabled selected>과목을 먼저 등록해주세요</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exam-title">시험명 <span class="required">*</span></label>
+                <input type="text" id="exam-title" placeholder="예: 중간고사" required>
+              </div>
+              <div class="form-group">
+                <label for="exam-date">시험 날짜 <span class="required">*</span></label>
+                <input type="date" id="exam-date" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="exam-scope">시험 범위 <span class="required">*</span></label>
+              <input type="text" id="exam-scope" placeholder="예: 교재 1장 ~ 5장, 강의자료 전체" required>
+            </div>
+
+            <button type="submit" class="submit-btn btn-purple">
+              <i data-lucide="plus-circle"></i> 시험 등록 & 자동 분해
+            </button>
+          </form>
+        </section>
+
+        <!-- REGISTERED COURSES / SUBJECTS LIST -->
+        <section class="section-card registered-courses-card">
+          <div class="section-header">
+            <div class="header-title">
+              <i data-lucide="book-marked" class="sec-icon text-indigo"></i>
+              <h2>등록된 과목 목록</h2>
+            </div>
+          </div>
+          <div class="courses-list-wrapper">
+            <div class="empty-state-mini" id="courses-empty-state">
+              등록된 과목이 없습니다.
+            </div>
+            <div class="courses-grid" id="courses-grid">
+              <!-- JS will inject courses card list -->
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+    
+    <footer class="app-footer">
+      <p>&copy; 2026 Study Planner. All rights reserved. Designed for College Students.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Initialize Lucide icons on page load
+    lucide.createIcons();
+  </script>
+</body>
+</html>
